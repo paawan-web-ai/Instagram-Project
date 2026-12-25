@@ -160,15 +160,15 @@ cd Backend
 
 Create a `.env` file from `.env.example` and set `FRONTEND_URLS` to the
 exact public URL of the deployed frontend. Multiple origins can be separated
-by commas:
+by commas. The URL must include the protocol (`https://`) and must not have a
+trailing slash:
 
 ```env
-FRONTEND_URLS=https://your-frontend.onrender.com,http://localhost:5173
+FRONTEND_URLS=https://instagram-project-kxmfgu7tw-paawan-web-ais-projects.vercel.app,http://localhost:5173
 ```
 
-The URL must include the protocol (`https://`) and must not have a trailing
-slash. After changing Render environment variables, redeploy the backend so
-that the new CORS allowlist is loaded.
+After changing Render environment variables, redeploy the backend so that the
+new CORS allowlist is loaded.
 
 Install dependencies:
 

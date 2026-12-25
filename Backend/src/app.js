@@ -3,24 +3,40 @@ const app = express();
 const cookieParser = require("cookie-parser");
 const cors = require("cors");
 
-const allowedOrigins = [
+const normalizeOrigin = (origin) => origin?.trim().replace(/\/$/, "");
+
+// Keep a safe local fallback, while FRONTEND_URLS lets each deployment add its
+// exact public frontend URL without requiring another code change.
+const defaultOrigins = [
   "http://localhost:5173",
   "https://instagram-project-hrpmeca44-paawan-web-ais-projects.vercel.app",
+  "https://instagram-project-kxmfgu7tw-paawan-web-ais-projects.vercel.app",
   "https://instagram-project-nine-alpha.vercel.app",
   "https://instagram-project-769p.vercel.app",
   "https://instagram-project-fwgx.vercel.app",
 ];
 
-const corsOptions = {
-  origin: function (origin, callback) {
-    console.log("Request Origin:", origin);
+const configuredOrigins = (process.env.FRONTEND_URLS || "")
+  .split(",")
+  .map(normalizeOrigin)
+  .filter(Boolean);
 
-    if (!origin || allowedOrigins.includes(origin)) {
-      callback(null, true);
-    } else {
-      console.log("Blocked Origin:", origin);
-      callback(null, false);
+const allowedOrigins = new Set(
+  [...defaultOrigins, ...configuredOrigins].map(normalizeOrigin),
+);
+
+const corsOptions = {
+  origin: (origin, callback) => {
+    const normalizedOrigin = normalizeOrigin(origin);
+
+    // Requests without an Origin header (health checks, curl, server-to-server)
+    // do not need CORS headers and should continue normally.
+    if (!normalizedOrigin || allowedOrigins.has(normalizedOrigin)) {
+      return callback(null, true);
     }
+
+    console.warn(`Blocked CORS origin: ${normalizedOrigin}`);
+    return callback(null, false);
   },
   credentials: true,
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],

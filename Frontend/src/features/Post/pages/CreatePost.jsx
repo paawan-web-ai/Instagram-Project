@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import "../style/createForm.scss";
 
 const apiBaseUrl =
-  import.meta.env.VITE_API_URL || "https://instagram-project-d9hf.onrender.com";
+  import.meta.env.VITE_API_URL || "https://instagram-project-4i59.onrender.com";
 
 const CreatePost = () => {
   const navigate = useNavigate();

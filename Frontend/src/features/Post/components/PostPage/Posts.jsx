@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import "./Posts.scss";
 
 const apiBaseUrl =
-  import.meta.env.VITE_API_URL || "https://instagram-project-d9hf.onrender.com";
+  import.meta.env.VITE_API_URL || "https://instagram-project-4i59.onrender.com";
 
 const getPostId = (post) => post._id || post.id;
 

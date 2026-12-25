@@ -2,23 +2,31 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "../style/auth.scss";
 import { useAuth } from "../hooks/useAuth";
+import instaIcon from "../../../assets/auth assests/insta-icon.png";
+import leftLoginImage from "../../../assets/auth assests/left-img-login.webp";
+import facebookIcon from "../../../assets/auth assests/login-with-facebook.webp";
+import metaLogo from "../../../assets/auth assests/meta.webp";
 
 const Login = () => {
   const { loading, handleLogin } = useAuth();
-
-  const [identifier, setidentifier] = useState("");
-  const [password, setpassword] = useState("");
-
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
   const navigate = useNavigate();
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setError("");
 
-    await handleLogin(identifier, password);
-
-    // console.log("user LoggedIN");
-
-    navigate("/home");
+    try {
+      await handleLogin(identifier, password);
+      navigate("/home");
+    } catch (requestError) {
+      setError(
+        requestError.response?.data?.message ||
+          "Unable to log in. Please check your details and try again.",
+      );
+    }
   };
 
   if (loading) {
@@ -28,61 +36,76 @@ const Login = () => {
       </main>
     );
   }
+
   return (
     <main className="login-page">
       <div className="login-left">
         <div className="login-insta-icon">
-          <img src="\src\assets\auth assests\insta-icon.png" alt="" />
+          <img src={instaIcon} alt="Instagram" />
         </div>
         <div className="left-content">
           <h2>
             See everyday moments from your <span>close friends.</span>
           </h2>
-          <img src="\src\assets\auth assests\left-img-login.webp" alt="" />
+          <img src={leftLoginImage} alt="Friends sharing a moment" />
         </div>
       </div>
+
       <div className="login-right">
         <div className="upper-content">
           <h2>Login</h2>
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={handleSubmit} noValidate>
             <input
               value={identifier}
-              onInput={(e) => {
-                setidentifier(e.target.value);
+              onChange={(event) => {
+                setIdentifier(event.target.value);
+                setError("");
               }}
               type="text"
-              placeholder="username or email"
+              name="identifier"
+              placeholder="Username or email"
+              autoComplete="username"
+              aria-label="Username or email"
+              required
             />
             <input
               value={password}
-              onInput={(e) => {
-                setpassword(e.target.value);
+              onChange={(event) => {
+                setPassword(event.target.value);
+                setError("");
               }}
               type="password"
+              name="password"
               placeholder="Password"
+              autoComplete="current-password"
+              aria-label="Password"
+              required
             />
+            {error && <p className="form-error" role="alert">{error}</p>}
             <div className="button-submit">
-              <button className="login">Log in</button>
-              <button className="forget-password">Forget password</button>
+              <button className="login" type="submit">
+                Log in
+              </button>
+              <button className="forget-password" type="button">
+                Forgot password?
+              </button>
             </div>
           </form>
         </div>
+
         <div className="bottom-content">
           <div className="fb-login">
-            <button className="login-with-fb">
+            <button className="login-with-fb" type="button">
               <span>
-                <img
-                  src="\src\assets\auth assests\login-with-facebook.webp"
-                  alt=""
-                />
+                <img src={facebookIcon} alt="" />
               </span>
-              Log in with Facebook{" "}
+              Log in with Facebook
             </button>
             <Link to="/register" className="create-account">
               Create new account
             </Link>
           </div>
-          <img src="\src\assets\auth assests\meta.webp" alt="" />
+          <img src={metaLogo} alt="Meta" />
         </div>
       </div>
     </main>

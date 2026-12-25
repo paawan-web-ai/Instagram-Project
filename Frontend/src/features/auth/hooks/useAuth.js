@@ -10,21 +10,25 @@ export const useAuth = () => {
   const handleLogin = async (identifier, password) => {
     setloading(true);
 
-    const response = await login(identifier, password);
-
-    setuser(response.user);
-
-    setloading(false);
+    try {
+      const response = await login(identifier, password);
+      setuser(response.user);
+      return response;
+    } finally {
+      setloading(false);
+    }
   };
 
   const handleRegister = async (username, email, password) => {
     setloading(true);
 
-    const response = await register(username, email, password);
-
-    setuser(response.user);
-
-    setloading(false);
+    try {
+      const response = await register(username, email, password);
+      setuser(response.user);
+      return response;
+    } finally {
+      setloading(false);
+    }
   };
 
   const handleGetMe = useCallback(async () => {

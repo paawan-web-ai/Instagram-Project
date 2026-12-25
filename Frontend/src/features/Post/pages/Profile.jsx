@@ -6,7 +6,8 @@ import { useAuth } from "../../auth/hooks/useAuth";
 import "./Profile.scss";
 
 const fallbackAvatar = "https://i.pravatar.cc/240?img=12";
-const apiBaseUrl = "https://instagram-project-6hia.onrender.com/api";
+const apiBaseUrl =
+  import.meta.env.VITE_API_URL || "https://instagram-project-x51s.onrender.com";
 
 const Profile = () => {
   const { username: usernameParam } = useParams();
@@ -30,12 +31,14 @@ const Profile = () => {
 
     try {
       const response = await axios.get(
-        `${apiBaseUrl}/user/profile/${encodeURIComponent(username)}`,
+        `${apiBaseUrl}/api/user/profile/${encodeURIComponent(username)}`,
         { withCredentials: true },
       );
       setProfileData(response.data);
     } catch (error) {
-      setProfileError(error.response?.data?.message || "Unable to load this profile.");
+      setProfileError(
+        error.response?.data?.message || "Unable to load this profile.",
+      );
     } finally {
       setIsLoadingProfile(false);
     }
@@ -87,7 +90,7 @@ const Profile = () => {
     try {
       const action = nextFollowingState ? "follow" : "unfollow";
       const response = await axios.post(
-        `${apiBaseUrl}/user/${action}/${encodeURIComponent(profile.username)}`,
+        `${apiBaseUrl}/api/user/${action}/${encodeURIComponent(profile.username)}`,
         {},
         { withCredentials: true },
       );
@@ -117,10 +120,14 @@ const Profile = () => {
       <div className="profile-page">
         <Sidebar />
         <main className="profile-main profile-empty">
-          <span className="profile-empty-icon"><i className="ri-user-unfollow-line" /></span>
+          <span className="profile-empty-icon">
+            <i className="ri-user-unfollow-line" />
+          </span>
           <h2>Profile unavailable</h2>
           <p>{profileError}</p>
-          <button type="button" onClick={loadProfile}>Try again</button>
+          <button type="button" onClick={loadProfile}>
+            Try again
+          </button>
         </main>
       </div>
     );
@@ -133,7 +140,10 @@ const Profile = () => {
         <section className="profile-card">
           <div className="profile-identity">
             <div className="profile-avatar-wrap">
-              <img src={profile.profileImage} alt={`${profile.username} profile`} />
+              <img
+                src={profile.profileImage}
+                alt={`${profile.username} profile`}
+              />
               <span className="profile-status" aria-label="Active now" />
             </div>
             <div className="profile-details">
@@ -146,15 +156,25 @@ const Profile = () => {
                     onClick={toggleFollow}
                     disabled={isUpdatingFollow}
                   >
-                    {isUpdatingFollow ? "..." : isFollowing ? "Following" : "Follow"}
+                    {isUpdatingFollow
+                      ? "..."
+                      : isFollowing
+                        ? "Following"
+                        : "Follow"}
                   </button>
                 )}
-                <button className="icon-button" type="button" aria-label="More profile options">
+                <button
+                  className="icon-button"
+                  type="button"
+                  aria-label="More profile options"
+                >
                   <i className="ri-more-line" />
                 </button>
               </div>
               <div className="profile-stats">
-                <strong><span>{profile.posts.length}</span> posts</strong>
+                <strong>
+                  <span>{profile.posts.length}</span> posts
+                </strong>
                 <button type="button" onClick={() => setActiveTab("followers")}>
                   <span>{profile.followers}</span> followers
                 </button>
@@ -171,7 +191,11 @@ const Profile = () => {
           </div>
         </section>
 
-        <div className="profile-tabs" role="tablist" aria-label="Profile content">
+        <div
+          className="profile-tabs"
+          role="tablist"
+          aria-label="Profile content"
+        >
           {tabs.map((tab) => (
             <button
               className={activeTab === tab.id ? "active" : ""}
@@ -188,27 +212,48 @@ const Profile = () => {
         </div>
 
         <section className="profile-content" aria-live="polite">
-          {activeTab === "posts" && (
-            profile.posts.length ? (
+          {activeTab === "posts" &&
+            (profile.posts.length ? (
               <div className="profile-grid">
                 {profile.posts.map((post) => (
-                  <img key={post._id || post.id} src={post.imgUrl} alt={post.caption || "Profile post"} />
+                  <img
+                    key={post._id || post.id}
+                    src={post.imgUrl}
+                    alt={post.caption || "Profile post"}
+                  />
                 ))}
               </div>
             ) : (
               <div className="profile-empty">
-                <span className="profile-empty-icon"><i className="ri-camera-line" /></span>
+                <span className="profile-empty-icon">
+                  <i className="ri-camera-line" />
+                </span>
                 <h2>{profile.isSelf ? "Share photos" : "No posts yet"}</h2>
-                <p>{profile.isSelf ? "When you share photos, they will appear on your profile." : `${profile.username} has not shared any photos yet.`}</p>
-                {profile.isSelf && <Link to="/create-post">Share your first photo</Link>}
+                <p>
+                  {profile.isSelf
+                    ? "When you share photos, they will appear on your profile."
+                    : `${profile.username} has not shared any photos yet.`}
+                </p>
+                {profile.isSelf && (
+                  <Link to="/create-post">Share your first photo</Link>
+                )}
               </div>
-            )
-          )}
+            ))}
           {(activeTab === "followers" || activeTab === "following") && (
             <div className="people-list">
-              {(activeTab === "followers" ? profile.followersList : profile.followingList).length ? (
-                (activeTab === "followers" ? profile.followersList : profile.followingList).map((person) => (
-                  <Link className="person-row" to={`/profile/${person.username}`} key={person.username}>
+              {(activeTab === "followers"
+                ? profile.followersList
+                : profile.followingList
+              ).length ? (
+                (activeTab === "followers"
+                  ? profile.followersList
+                  : profile.followingList
+                ).map((person) => (
+                  <Link
+                    className="person-row"
+                    to={`/profile/${person.username}`}
+                    key={person.username}
+                  >
                     <img src={person.profileImage || fallbackAvatar} alt="" />
                     <span>
                       <strong>{person.username}</strong>
@@ -218,9 +263,13 @@ const Profile = () => {
                 ))
               ) : (
                 <div className="profile-empty compact-empty">
-                  <span className="profile-empty-icon"><i className="ri-group-line" /></span>
+                  <span className="profile-empty-icon">
+                    <i className="ri-group-line" />
+                  </span>
                   <h2>No {activeTab} yet</h2>
-                  <p>{profile.username} has no {activeTab} to show.</p>
+                  <p>
+                    {profile.username} has no {activeTab} to show.
+                  </p>
                 </div>
               )}
             </div>

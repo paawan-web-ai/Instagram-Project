@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
-import "./RightSideBar.scss";
 import axios from "axios";
+import "./RightSideBar.scss";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../../auth/hooks/useAuth";
+
+const apiBaseUrl =
+  import.meta.env.VITE_API_URL || "https://instagram-project-x51s.onrender.com";
 
 const suggestions = [
   {
@@ -36,11 +39,14 @@ const Rightsidebar = () => {
     }
 
     axios
-      .get(`https://instagram-project-6hia.onrender.com/api/user/profile/${encodeURIComponent(user.username)}`, {
-        withCredentials: true,
-      })
+      .get(
+        `${apiBaseUrl}/api/user/profile/${encodeURIComponent(user.username)}`,
+        { withCredentials: true },
+      )
       .then((response) => {
-        setFollowedUsers((response.data.following || []).map((person) => person.username));
+        setFollowedUsers(
+          (response.data.following || []).map((person) => person.username),
+        );
       })
       .catch(() => {
         setFollowedUsers([]);
@@ -58,7 +64,7 @@ const Rightsidebar = () => {
 
     try {
       await axios.post(
-        `https://instagram-project-6hia.onrender.com/api/user/${isFollowing ? "unfollow" : "follow"}/${suggestion.username}`,
+        `${apiBaseUrl}/api/user/${isFollowing ? "unfollow" : "follow"}/${suggestion.username}`,
         {},
         { withCredentials: true },
       );
@@ -68,7 +74,9 @@ const Rightsidebar = () => {
           ? [...current, suggestion.username]
           : current.filter((username) => username !== suggestion.username),
       );
-      setFollowError(error.response?.data?.message || "Could not update follow status.");
+      setFollowError(
+        error.response?.data?.message || "Could not update follow status.",
+      );
     }
   };
 
@@ -96,7 +104,10 @@ const Rightsidebar = () => {
 
           return (
             <div className="suggestion" key={suggestion.id}>
-              <Link to={`/profile/${encodeURIComponent(suggestion.username)}`} className="suggestion-profile-link">
+              <Link
+                to={`/profile/${encodeURIComponent(suggestion.username)}`}
+                className="suggestion-profile-link"
+              >
                 <img src={suggestion.avatar} alt={suggestion.username} />
                 <div className="suggestion-info">
                   <strong>{suggestion.username}</strong>

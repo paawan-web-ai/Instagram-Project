@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
+import axios from "axios";
 import { Link } from "react-router-dom";
 import "./Posts.scss";
-import axios from "axios";
+
+const apiBaseUrl =
+  import.meta.env.VITE_API_URL || "https://instagram-project-x51s.onrender.com";
 
 const getPostId = (post) => post._id || post.id;
 
@@ -22,7 +25,7 @@ const Posts = () => {
     setError("");
 
     try {
-      const response = await axios.get("https://instagram-project-6hia.onrender.com/api/post", {
+      const response = await axios.get(`${apiBaseUrl}/api/post`, {
         withCredentials: true,
       });
       setPosts(response.data.posts || []);
@@ -69,9 +72,11 @@ const Posts = () => {
     }
 
     try {
-      await axios.post(`https://instagram-project-6hia.onrender.com/api/post/like/${postId}`, {}, {
-        withCredentials: true,
-      });
+      await axios.post(
+        `${apiBaseUrl}/api/post/like/${postId}`,
+        {},
+        { withCredentials: true },
+      );
     } catch (requestError) {
       setLikedPosts((current) => current.filter((id) => id !== postId));
       setPosts((current) =>

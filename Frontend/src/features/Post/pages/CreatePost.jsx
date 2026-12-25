@@ -1,7 +1,10 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import "../style/createForm.scss";
+
+const apiBaseUrl =
+  import.meta.env.VITE_API_URL || "https://instagram-project-x51s.onrender.com";
 
 const CreatePost = () => {
   const navigate = useNavigate();
@@ -12,6 +15,14 @@ const CreatePost = () => {
   const [error, setError] = useState("");
 
   const [previewUrl, setPreviewUrl] = useState("");
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    };
+  }, [previewUrl]);
 
   const handleFileChange = (event) => {
     const file = event.target.files?.[0];
@@ -43,13 +54,9 @@ const CreatePost = () => {
     formData.append("caption", caption);
 
     try {
-      await axios.post(
-        "https://instagram-project-6hia.onrender.com/api/post",
-        formData,
-        {
-          withCredentials: true,
-        },
-      );
+      await axios.post(`${apiBaseUrl}/api/post`, formData, {
+        withCredentials: true,
+      });
       navigate("/home");
     } catch (requestError) {
       setError(

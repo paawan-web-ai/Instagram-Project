@@ -3,6 +3,11 @@ const app = express();
 const cookieParser = require("cookie-parser");
 const cors = require("cors");
 
+const allowedOrigins = (process.env.FRONTEND_URLS || "http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/$/, ""))
+  .filter(Boolean);
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
@@ -13,7 +18,13 @@ app.get("/api/health", (_req, res) => {
 
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error("Origin is not allowed by CORS"));
+    },
     credentials: true,
   }),
 );

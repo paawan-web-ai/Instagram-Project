@@ -3,6 +3,19 @@ const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const redis = require("../config/casches");
 
+const getAuthCookieOptions = (req) => {
+  // Render terminates TLS at its proxy, so trust the forwarded protocol when
+  // deciding whether a cross-site cookie may be marked Secure.
+  const isHttps = req.secure || req.get("x-forwarded-proto") === "https";
+
+  return {
+    httpOnly: true,
+    sameSite: isHttps ? "none" : "lax",
+    secure: isHttps,
+    maxAge: 24 * 60 * 60 * 1000,
+  };
+};
+
 async function registerController(req, res) {
   const { username, email, password, bio, profileImage } = req.body;
 
@@ -32,7 +45,7 @@ async function registerController(req, res) {
 
   const token = jwt.sign(
     {
-      _id: user._id,
+      id: user._id.toString(),
       username: user.username,
     },
     process.env.JWT_SECRET,
@@ -41,7 +54,7 @@ async function registerController(req, res) {
     },
   );
 
-  res.cookie("token", token);
+  res.cookie("token", token, getAuthCookieOptions(req));
 
   res.status(201).json({
     message: "user registered successfully",
@@ -99,12 +112,7 @@ async function loginController(req, res) {
     },
   );
 
-  res.cookie("token", token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    maxAge: 24 * 60 * 60 * 1000,
-  });
+  res.cookie("token", token, getAuthCookieOptions(req));
 
   return res.status(200).json({
     message: "user loggedIn successfully",
@@ -122,6 +130,12 @@ async function getMeController(req, res) {
 
   const user = await userModel.findById(userId);
 
+  if (!user) {
+    return res.status(401).json({
+      message: "User no longer exists",
+    });
+  }
+
   res.status(200).json({
     user: {
       username: user.username,
@@ -134,7 +148,7 @@ async function getMeController(req, res) {
 
 async function logoutController(req, res) {
   const token = req.cookies.token;
-  res.clearCookie("token");
+  res.clearCookie("token", getAuthCookieOptions(req));
 
   await redis.set(token, Date.now().toString(), "EX", 60 * 60);
 

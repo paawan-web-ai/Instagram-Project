@@ -167,8 +167,11 @@ trailing slash:
 FRONTEND_URLS=https://instagram-project-kxmfgu7tw-paawan-web-ais-projects.vercel.app,http://localhost:5173
 ```
 
-After changing Render environment variables, redeploy the backend so that the
-new CORS allowlist is loaded.
+For production authentication, also set `NODE_ENV=production` on Render. The
+backend now configures the token cookie as `Secure; SameSite=None` when Render
+forwards an HTTPS request, allowing the Vercel frontend to send it on
+cross-origin API calls. After changing Render environment variables, redeploy
+the backend so the new CORS and cookie settings are loaded.
 
 Install dependencies:
 

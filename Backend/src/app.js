@@ -5,6 +5,7 @@ const cors = require("cors");
 
 const defaultOrigins = [
   "http://localhost:5173",
+  "https://instagram-project-769p.vercel.app",
   "https://instagram-project-fwgx.vercel.app",
 ];
 const configuredOrigins = (process.env.FRONTEND_URLS || "")

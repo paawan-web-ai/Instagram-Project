@@ -1,10 +1,10 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "../style/auth.scss";
 import { useAuth } from "../hooks/useAuth";
 
 const Login = () => {
-  const { user, loading, handleLogin } = useAuth();
+  const { loading, handleLogin } = useAuth();
 
   const [identifier, setidentifier] = useState("");
   const [password, setpassword] = useState("");
@@ -29,7 +29,7 @@ const Login = () => {
     );
   }
   return (
-    <main>
+    <main className="login-page">
       <div className="login-left">
         <div className="login-insta-icon">
           <img src="\src\assets\auth assests\insta-icon.png" alt="" />

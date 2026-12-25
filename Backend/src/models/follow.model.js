@@ -10,10 +10,10 @@ const followSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      default: "pending",
+      default: "accepted",
       enum: {
         values: ["pending", "accepted", "rejected"],
-        message: "status can only be pending ,accepted or rejected",
+        message: "status can only be pending, accepted or rejected",
       },
     },
   },

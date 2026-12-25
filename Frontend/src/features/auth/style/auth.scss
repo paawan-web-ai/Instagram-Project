@@ -1,14 +1,51 @@
-main {
+.login-page {
   width: 100%;
-  height: 100%;
-  background-color: gray;
+  min-height: 100dvh;
+  background-color: #161616;
   display: flex;
-  gap: 2px;
+  gap: 0;
+  overflow: hidden;
+
+  @media (min-width: 1500px) {
+    .login-left {
+      width: 58%;
+    }
+
+    .login-right {
+      width: 42%;
+    }
+  }
+
+  @media (min-width: 2200px) {
+    .login-left {
+      width: 62%;
+    }
+
+    .login-right {
+      width: 38%;
+    }
+  }
+
+  @media (max-width: 1263px) {
+    display: block;
+    min-height: 100dvh;
+    height: auto;
+    width: 100%;
+    background-color: rgb(34, 33, 33);
+  }
+
+  button {
+    cursor: pointer;
+  }
+}
+
+.login-page {
 
   .login-left {
     position: relative;
     width: 60%;
-    height: 100%;
+    min-height: 100dvh;
+    height: auto;
     padding: 30px;
     display: flex;
     flex-direction: column;
@@ -58,7 +95,8 @@ main {
 
   .login-right {
     width: 40%;
-    height: 100%;
+    min-height: 100dvh;
+    height: auto;
     padding: 30px;
     background-color: rgb(34, 33, 33);
     color: white;
@@ -182,13 +220,8 @@ main {
 }
 
 @media (max-width: 1263px) {
-  main {
+  .login-page {
     position: relative;
-    display: block;
-    min-height: 100dvh;
-    height: auto;
-    width: 100%;
-    background-color: rgb(34, 33, 33);
 
     .login-left {
       position: absolute;
@@ -275,7 +308,7 @@ main {
 }
 
 @media (max-width: 480px) {
-  main .login-right {
+  .login-page .login-right {
     padding: 24px 16px;
 
     .upper-content form input {

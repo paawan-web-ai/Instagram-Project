@@ -15,6 +15,12 @@ userRouter.post(
   userController.unfollowUserController,
 );
 
+userRouter.get(
+  "/profile/:username",
+  identifyUser,
+  userController.getProfileController,
+);
+
 //pending request
 
 userRouter.get("/pending", identifyUser, userController.getPendingController);

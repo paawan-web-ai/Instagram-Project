@@ -1,59 +1,97 @@
-import React from "react";
+import { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import "./Sidebar.scss";
-import { Link } from "react-router-dom";
+
+const navigationItems = [
+  { label: "Home", icon: "ri-home-4-line", path: "/home" },
+  { label: "Search", icon: "ri-search-line", action: "search" },
+  { label: "Explore", icon: "ri-compass-3-line", action: "explore" },
+  { label: "Reels", icon: "ri-video-line", action: "reels" },
+  { label: "Messages", icon: "ri-message-3-line", action: "messages" },
+  { label: "Notifications", icon: "ri-heart-line", action: "notifications" },
+];
 
 const Sidebar = () => {
+  const location = useLocation();
+  const [activePanel, setActivePanel] = useState(null);
+
+  const togglePanel = (panel) => {
+    setActivePanel((current) => (current === panel ? null : panel));
+  };
+
   return (
-    <aside className="sidebar">
-      <div className="icon-top tooltip">
-        <i className="ri-instagram-line"></i>
-      </div>
-      <div className="all-icons">
-        <div className="sidebar-icon tooltip">
-          <i className="ri-home-4-line"></i>
-
-          <span className="tooltip-text">Home</span>
-        </div>
-
-        <div className="sidebar-icon tooltip">
-          <i className="ri-search-line"></i>
-
-          <span className="tooltip-text">Search</span>
-        </div>
-
-        <div className="sidebar-icon tooltip">
-          <i className="ri-compass-3-line"></i>
-
-          <span className="tooltip-text">Explore</span>
-        </div>
-
-        <div className="sidebar-icon tooltip">
-          <i className="ri-video-line"></i>
-
-          <span className="tooltip-text">Reels</span>
-        </div>
-
-        <div className="sidebar-icon tooltip">
-          <i className="ri-message-3-line"></i>
-
-          <span className="tooltip-text">Messages</span>
-        </div>
-
-        <div className="sidebar-icon tooltip">
-          <i className="ri-heart-line"></i>
-
-          <span className="tooltip-text">Notifications</span>
-        </div>
-
-        <Link to="/create-post">
-          <div className="sidebar-icon tooltip">
-            {" "}
-            <i class="ri-add-box-line"></i>
-            <span className="tooltip-text">Post</span>
-          </div>
+    <>
+      <aside className="sidebar">
+        <Link className="icon-top" to="/home" aria-label="Instagram home">
+          <i className="ri-instagram-line" />
+          <span className="sidebar-brand">Instagram</span>
         </Link>
-      </div>
-    </aside>
+
+        <nav className="all-icons" aria-label="Main navigation">
+          {navigationItems.map((item) => {
+            const isActive = item.path === location.pathname;
+
+            if (item.path || item.action === "reels") {
+              const path = item.path || "/reels";
+              const active = item.action === "reels"
+                ? location.pathname === "/reels"
+                : isActive;
+
+              return (
+                <Link
+                  className={`sidebar-icon ${active ? "active" : ""}`}
+                  key={item.label}
+                  to={path}
+                >
+                  <i className={item.icon} />
+                  <span className="tooltip-text">{item.label}</span>
+                </Link>
+              );
+            }
+
+            return (
+              <button
+                className={`sidebar-icon ${activePanel === item.action ? "active" : ""}`}
+                key={item.label}
+                type="button"
+                onClick={() => togglePanel(item.action)}
+              >
+                <i className={item.icon} />
+                <span className="tooltip-text">{item.label}</span>
+              </button>
+            );
+          })}
+
+          <Link className="sidebar-icon" to="/create-post">
+            <i className="ri-add-box-line" />
+            <span className="tooltip-text">Create</span>
+          </Link>
+          <Link
+            className={`sidebar-icon ${location.pathname === "/profile" ? "active" : ""}`}
+            to="/profile"
+          >
+            <i className="ri-account-circle-line" />
+            <span className="tooltip-text">Profile</span>
+          </Link>
+        </nav>
+      </aside>
+
+      {activePanel && (
+        <div className="sidebar-panel" role="status">
+          <div className="sidebar-panel-header">
+            <h2>{activePanel[0].toUpperCase() + activePanel.slice(1)}</h2>
+            <button type="button" onClick={() => setActivePanel(null)} aria-label="Close panel">
+              <i className="ri-close-line" />
+            </button>
+          </div>
+          {activePanel === "search" ? (
+            <input className="sidebar-search" type="search" placeholder="Search" autoFocus />
+          ) : (
+            <p>This space is ready for your {activePanel}.</p>
+          )}
+        </div>
+      )}
+    </>
   );
 };
 

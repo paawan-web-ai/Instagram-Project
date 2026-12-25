@@ -1,4 +1,4 @@
-import { useContext } from "react";
+import { useCallback, useContext, useEffect } from "react";
 import { AuthContext } from "../auth.context";
 import { login, register, getMe } from "../services/auth.api";
 
@@ -27,10 +27,24 @@ export const useAuth = () => {
     setloading(false);
   };
 
+  const handleGetMe = useCallback(async () => {
+    try {
+      const response = await getMe();
+      setuser(response.user);
+    } catch {
+      setuser(null);
+    }
+  }, [setuser]);
+
+  useEffect(() => {
+    handleGetMe();
+  }, [handleGetMe]);
+
   return {
     user,
     loading,
     handleLogin,
     handleRegister,
+    handleGetMe,
   };
 };

@@ -1,64 +1,125 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import "./RightSideBar.scss";
 import axios from "axios";
-import { register } from "../../../auth/services/auth.api";
+import { Link } from "react-router-dom";
+import { useAuth } from "../../../auth/hooks/useAuth";
 
 const suggestions = [
   {
     id: 1,
     username: "wanderlust",
+    name: "Wanderlust daily",
     avatar: "https://randomuser.me/api/portraits/women/1.jpg",
   },
   {
     id: 2,
     username: "foodie",
+    name: "Foodie journal",
     avatar: "https://randomuser.me/api/portraits/men/2.jpg",
   },
   {
     id: 3,
     username: "fitnessguru",
+    name: "Fitness guru",
     avatar: "https://randomuser.me/api/portraits/women/3.jpg",
   },
 ];
 
 const Rightsidebar = () => {
-  const [user, setuser] = useState("");
-  const getProfile = async () => {
-    try {
-      const response = await axios.get(
-        "http://localhost:3000/api/auth/get-me",
-        {
-          withCredentials: true,
-        },
-      );
+  const { user } = useAuth();
+  const [followedUsers, setFollowedUsers] = useState([]);
+  const [followError, setFollowError] = useState("");
 
-      // console.log(response.data.user);
-      setuser(response.data.user);
+  useEffect(() => {
+    if (!user?.username) {
+      return;
+    }
+
+    axios
+      .get(`http://localhost:3000/api/user/profile/${encodeURIComponent(user.username)}`, {
+        withCredentials: true,
+      })
+      .then((response) => {
+        setFollowedUsers((response.data.following || []).map((person) => person.username));
+      })
+      .catch(() => {
+        setFollowedUsers([]);
+      });
+  }, [user?.username]);
+
+  const toggleFollow = async (suggestion) => {
+    const isFollowing = followedUsers.includes(suggestion.username);
+    setFollowError("");
+    setFollowedUsers((current) =>
+      isFollowing
+        ? current.filter((username) => username !== suggestion.username)
+        : [...current, suggestion.username],
+    );
+
+    try {
+      await axios.post(
+        `http://localhost:3000/api/user/${isFollowing ? "unfollow" : "follow"}/${suggestion.username}`,
+        {},
+        { withCredentials: true },
+      );
     } catch (error) {
-      console.error("Failed to fetch profile", error);
-      return null;
+      setFollowedUsers((current) =>
+        isFollowing
+          ? [...current, suggestion.username]
+          : current.filter((username) => username !== suggestion.username),
+      );
+      setFollowError(error.response?.data?.message || "Could not update follow status.");
     }
   };
-  useEffect(() => {
-    getProfile();
-  }, []);
+
   return (
     <aside className="right-sidebar">
       <div className="user-profile">
-        <img src={user.profileImage} alt="" />
-        <strong>{user.username}</strong>
+        <img
+          src={user?.profileImage || "https://i.pravatar.cc/120?img=12"}
+          alt=""
+        />
+        <div>
+          <strong>{user?.username || "Loading profile..."}</strong>
+          <span>{user?.name || "Welcome back"}</span>
+        </div>
+        <button type="button">Switch</button>
       </div>
 
       <div className="suggestions">
-        <h4>Suggested for you</h4>
-        {suggestions.map((suggestion) => (
-          <div className="suggestion" key={suggestion.id}>
-            <img src={suggestion.avatar} alt={suggestion.username} />
-            <strong>{suggestion.username}</strong>
-            <button type="button">Follow</button>
-          </div>
-        ))}
+        <div className="suggestions-heading">
+          <h4>Suggested for you</h4>
+          <button type="button">See all</button>
+        </div>
+        {suggestions.map((suggestion) => {
+          const isFollowing = followedUsers.includes(suggestion.username);
+
+          return (
+            <div className="suggestion" key={suggestion.id}>
+              <Link to={`/profile/${encodeURIComponent(suggestion.username)}`} className="suggestion-profile-link">
+                <img src={suggestion.avatar} alt={suggestion.username} />
+                <div className="suggestion-info">
+                  <strong>{suggestion.username}</strong>
+                  <span>{suggestion.name}</span>
+                </div>
+              </Link>
+              <button
+                type="button"
+                className={isFollowing ? "following" : ""}
+                onClick={() => toggleFollow(suggestion)}
+              >
+                {isFollowing ? "Following" : "Follow"}
+              </button>
+            </div>
+          );
+        })}
+        {followError && <p className="follow-error">{followError}</p>}
       </div>
+
+      <footer className="sidebar-footer">
+        <p>About · Help · Press · API · Jobs · Privacy · Terms</p>
+        <p>© 2026 INSTAGRAM FROM META</p>
+      </footer>
     </aside>
   );
 };

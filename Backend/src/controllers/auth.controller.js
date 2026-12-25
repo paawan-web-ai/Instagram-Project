@@ -54,29 +54,42 @@ async function registerController(req, res) {
 }
 
 async function loginController(req, res) {
-  const { identifier, password } = req.body;
+  const { identifier, username, email, password } = req.body || {};
+  const loginIdentifier = String(identifier ?? username ?? email ?? "").trim();
+
+  if (!loginIdentifier || typeof password !== "string" || !password) {
+    return res.status(400).json({
+      message: "identifier and password are required",
+    });
+  }
 
   const user = await userModel.findOne({
-    $or: [{ username: identifier }, { email: identifier }],
+    $or: [{ username: loginIdentifier }, { email: loginIdentifier }],
   });
 
   if (!user) {
-    return res.status(404).json({
-      message: "User not found",
+    return res.status(401).json({
+      message: "Invalid username/email or password",
     });
   }
 
   const isPasswordValid = await bcrypt.compare(password, user.password);
 
   if (!isPasswordValid) {
-    return res.status(404).json({
-      message: "password invalid",
+    return res.status(401).json({
+      message: "Invalid username/email or password",
+    });
+  }
+
+  if (!process.env.JWT_SECRET) {
+    return res.status(500).json({
+      message: "JWT_SECRET is not configured on the server",
     });
   }
 
   const token = jwt.sign(
     {
-      id: user._id,
+      id: user._id.toString(),
       username: user.username,
     },
     process.env.JWT_SECRET,
@@ -85,9 +98,14 @@ async function loginController(req, res) {
     },
   );
 
-  res.cookie("token", token);
+  res.cookie("token", token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    maxAge: 24 * 60 * 60 * 1000,
+  });
 
-  res.status(200).json({
+  return res.status(200).json({
     message: "user loggedIn successfully",
     user: {
       username: user.username,

@@ -1,6 +1,7 @@
 const userModel = require("../models/user.model");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+const redis = require("../config/casches");
 
 async function registerController(req, res) {
   const { username, email, password, bio, profileImage } = req.body;
@@ -131,8 +132,20 @@ async function getMeController(req, res) {
   });
 }
 
+async function logoutController(req, res) {
+  const token = req.cookies.token;
+  res.clearCookie("token");
+
+  await redis.set(token, Date.now().toString(), "EX", 60 * 60);
+
+  res.status(200).json({
+    message: "Logout successfully",
+  });
+}
+
 module.exports = {
   registerController,
   loginController,
   getMeController,
+  logoutController,
 };

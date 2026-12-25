@@ -1,6 +1,6 @@
 import { useCallback, useContext, useEffect } from "react";
 import { AuthContext } from "../auth.context";
-import { login, register, getMe } from "../services/auth.api";
+import { login, register, getMe, logout } from "../services/auth.api";
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
@@ -36,6 +36,17 @@ export const useAuth = () => {
     }
   }, [setuser]);
 
+  const handleLogout = async () => {
+    setloading(true);
+
+    try {
+      await logout();
+    } finally {
+      setuser(null);
+      setloading(false);
+    }
+  };
+
   useEffect(() => {
     handleGetMe();
   }, [handleGetMe]);
@@ -46,5 +57,6 @@ export const useAuth = () => {
     handleLogin,
     handleRegister,
     handleGetMe,
+    handleLogout,
   };
 };

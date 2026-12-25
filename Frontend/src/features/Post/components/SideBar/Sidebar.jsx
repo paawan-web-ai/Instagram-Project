@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../../../auth/hooks/useAuth";
 import "./Sidebar.scss";
 
 const navigationItems = [
@@ -13,6 +14,8 @@ const navigationItems = [
 
 const Sidebar = () => {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { handleLogout } = useAuth();
   const [activePanel, setActivePanel] = useState(null);
 
   const togglePanel = (panel) => {
@@ -73,6 +76,17 @@ const Sidebar = () => {
             <i className="ri-account-circle-line" />
             <span className="tooltip-text">Profile</span>
           </Link>
+          <button
+            className="sidebar-icon logout-button"
+            type="button"
+            onClick={async () => {
+              await handleLogout();
+              navigate("/login", { replace: true });
+            }}
+          >
+            <i className="ri-logout-box-r-line" />
+            <span className="tooltip-text">Log out</span>
+          </button>
         </nav>
       </aside>
 

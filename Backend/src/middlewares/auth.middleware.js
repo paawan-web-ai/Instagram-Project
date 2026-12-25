@@ -1,4 +1,5 @@
 const jwt = require("jsonwebtoken");
+const redis = require("../config/casches");
 
 async function identifyUser(req, res, next) {
   const token = req.cookies.token;
@@ -6,6 +7,14 @@ async function identifyUser(req, res, next) {
   if (!token) {
     return res.status(401).json({
       message: "token not provided,unauthorized access",
+    });
+  }
+
+  const isTokenBlackListed = await redis.get(token);
+
+  if (isTokenBlackListed) {
+    return res.status(401).json({
+      message: "invalid token",
     });
   }
 

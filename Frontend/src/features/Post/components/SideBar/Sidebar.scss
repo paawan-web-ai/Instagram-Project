@@ -46,6 +46,10 @@
     background: #1c1c1c;
   }
 
+  &.logout-button {
+    margin-top: auto;
+  }
+
   i {
     width: 24px;
     flex: 0 0 24px;
@@ -88,6 +92,7 @@
 
 .all-icons {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 10px;
   width: 100%;
@@ -183,6 +188,7 @@
 
     .all-icons {
       width: 100%;
+      flex: 1;
       flex-direction: row;
       align-items: center;
       justify-content: space-around;

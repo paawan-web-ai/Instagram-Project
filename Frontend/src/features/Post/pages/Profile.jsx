@@ -6,8 +6,7 @@ import { useAuth } from "../../auth/hooks/useAuth";
 import "./Profile.scss";
 
 const fallbackAvatar = "https://i.pravatar.cc/240?img=12";
-const apiBaseUrl =
-  import.meta.env.VITE_API_URL || "https://instagram-project-4i59.onrender.com";
+const apiBaseUrl = "";
 
 const Profile = () => {
   const { username: usernameParam } = useParams();

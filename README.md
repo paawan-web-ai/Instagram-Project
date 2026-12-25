@@ -173,6 +173,11 @@ forwards an HTTPS request, allowing the Vercel frontend to send it on
 cross-origin API calls. After changing Render environment variables, redeploy
 the backend so the new CORS and cookie settings are loaded.
 
+The frontend now uses same-origin `/api/*` requests through
+[Frontend/vercel.json](Frontend/vercel.json). This avoids Safari/iPhone
+third-party-cookie restrictions. Redeploy the frontend after changing this
+file.
+
 Install dependencies:
 
 ```bash

@@ -4,8 +4,7 @@ import "./RightSideBar.scss";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../../auth/hooks/useAuth";
 
-const apiBaseUrl =
-  import.meta.env.VITE_API_URL || "https://instagram-project-4i59.onrender.com";
+const apiBaseUrl = "";
 
 const suggestions = [
   {

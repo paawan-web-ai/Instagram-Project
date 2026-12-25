@@ -1,7 +1,8 @@
 import axios from "axios";
 
-const apiBaseUrl =
-  import.meta.env.VITE_API_URL || "https://instagram-project-4i59.onrender.com";
+// Use the frontend origin in production so Safari does not treat the auth
+// cookie as a third-party cookie. Vercel rewrites /api/* to the backend.
+const apiBaseUrl = "";
 const requestConfig = { withCredentials: true };
 
 export async function login(identifier, password) {

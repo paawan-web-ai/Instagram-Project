@@ -2,7 +2,7 @@ const jwt = require("jsonwebtoken");
 const redis = require("../config/casches");
 
 async function identifyUser(req, res, next) {
-  const token = req.cookies.token;
+  const token = req.cookies?.token;
 
   if (!process.env.JWT_SECRET) {
     console.error("JWT_SECRET is not configured on the server");

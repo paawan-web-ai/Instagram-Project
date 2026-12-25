@@ -3,10 +3,15 @@ const app = express();
 const cookieParser = require("cookie-parser");
 const cors = require("cors");
 
-const allowedOrigins = (process.env.FRONTEND_URLS || "http://localhost:5173")
+const defaultOrigins = [
+  "http://localhost:5173",
+  "https://instagram-project-fwgx.vercel.app",
+];
+const configuredOrigins = (process.env.FRONTEND_URLS || "")
   .split(",")
   .map((origin) => origin.trim().replace(/\/$/, ""))
   .filter(Boolean);
+const allowedOrigins = [...new Set([...defaultOrigins, ...configuredOrigins])];
 
 const isAllowedOrigin = (origin) => {
   if (!origin) return true;

@@ -7,7 +7,7 @@ import "./Profile.scss";
 
 const fallbackAvatar = "https://i.pravatar.cc/240?img=12";
 const apiBaseUrl =
-  import.meta.env.VITE_API_URL || "https://instagram-project-70l8.onrender.com";
+  import.meta.env.VITE_API_URL || "https://instagram-project-d9hf.onrender.com";
 
 const Profile = () => {
   const { username: usernameParam } = useParams();

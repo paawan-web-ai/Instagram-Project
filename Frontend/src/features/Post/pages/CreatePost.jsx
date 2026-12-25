@@ -43,12 +43,18 @@ const CreatePost = () => {
     formData.append("caption", caption);
 
     try {
-      await axios.post("http://localhost:3000/api/post", formData, {
-        withCredentials: true,
-      });
+      await axios.post(
+        "https://instagram-project-6hia.onrender.com/api/post",
+        formData,
+        {
+          withCredentials: true,
+        },
+      );
       navigate("/home");
     } catch (requestError) {
-      setError(requestError.response?.data?.message || "Could not share your post.");
+      setError(
+        requestError.response?.data?.message || "Could not share your post.",
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -58,17 +64,30 @@ const CreatePost = () => {
     <main className="create-page">
       <div className="create-post">
         <header className="create-post-header">
-          <button type="button" onClick={() => navigate("/home")} aria-label="Close create post">
+          <button
+            type="button"
+            onClick={() => navigate("/home")}
+            aria-label="Close create post"
+          >
             <i className="ri-close-line" />
           </button>
           <h1>Create new post</h1>
-          <button className="share-button" type="submit" form="create-post-form" disabled={isSubmitting || !selectedFile}>
+          <button
+            className="share-button"
+            type="submit"
+            form="create-post-form"
+            disabled={isSubmitting || !selectedFile}
+          >
             {isSubmitting ? "Sharing..." : "Share"}
           </button>
         </header>
 
         <form id="create-post-form" onSubmit={handleSubmit}>
-          <button className="image-picker" type="button" onClick={() => fileInputRef.current?.click()}>
+          <button
+            className="image-picker"
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+          >
             {previewUrl ? (
               <img src={previewUrl} alt="Selected preview" />
             ) : (
@@ -97,7 +116,11 @@ const CreatePost = () => {
             aria-label="Post caption"
           />
           <div className="caption-count">{caption.length}/2,200</div>
-          {error && <p className="create-error" role="alert">{error}</p>}
+          {error && (
+            <p className="create-error" role="alert">
+              {error}
+            </p>
+          )}
         </form>
       </div>
     </main>

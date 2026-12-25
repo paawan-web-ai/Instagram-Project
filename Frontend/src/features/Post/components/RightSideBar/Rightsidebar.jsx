@@ -36,7 +36,7 @@ const Rightsidebar = () => {
     }
 
     axios
-      .get(`http://localhost:3000/api/user/profile/${encodeURIComponent(user.username)}`, {
+      .get(`https://instagram-project-6hia.onrender.com/api/user/profile/${encodeURIComponent(user.username)}`, {
         withCredentials: true,
       })
       .then((response) => {
@@ -58,7 +58,7 @@ const Rightsidebar = () => {
 
     try {
       await axios.post(
-        `http://localhost:3000/api/user/${isFollowing ? "unfollow" : "follow"}/${suggestion.username}`,
+        `https://instagram-project-6hia.onrender.com/api/user/${isFollowing ? "unfollow" : "follow"}/${suggestion.username}`,
         {},
         { withCredentials: true },
       );

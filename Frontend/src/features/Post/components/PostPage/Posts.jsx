@@ -22,7 +22,7 @@ const Posts = () => {
     setError("");
 
     try {
-      const response = await axios.get("http://localhost:3000/api/post", {
+      const response = await axios.get("https://instagram-project-6hia.onrender.com/api/post", {
         withCredentials: true,
       });
       setPosts(response.data.posts || []);
@@ -69,7 +69,7 @@ const Posts = () => {
     }
 
     try {
-      await axios.post(`http://localhost:3000/api/post/like/${postId}`, {}, {
+      await axios.post(`https://instagram-project-6hia.onrender.com/api/post/like/${postId}`, {}, {
         withCredentials: true,
       });
     } catch (requestError) {

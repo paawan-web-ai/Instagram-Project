@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const apiBaseUrl =
-  import.meta.env.VITE_API_URL || "https://instagram-project-x51s.onrender.com";
+  import.meta.env.VITE_API_URL || "https://instagram-project-70l8.onrender.com";
 const requestConfig = { withCredentials: true };
 
 export async function login(identifier, password) {

@@ -4,32 +4,51 @@ const jwt = require("jsonwebtoken");
 const redis = require("../config/casches");
 
 const getAuthCookieOptions = (req) => {
-  // Render terminates TLS at its proxy, so trust the forwarded protocol when
-  // deciding whether a cross-site cookie may be marked Secure.
-  const isHttps = req.secure || req.get("x-forwarded-proto") === "https";
+  const forwardedProto = req.get("x-forwarded-proto");
+  const isHttps =
+    req.secure ||
+    forwardedProto === "https" ||
+    process.env.NODE_ENV === "production";
 
   return {
     httpOnly: true,
     sameSite: isHttps ? "none" : "lax",
     secure: isHttps,
+    path: "/",
     maxAge: 24 * 60 * 60 * 1000,
   };
 };
 
+const getClearCookieOptions = (req) => {
+  const { maxAge, ...clearOptions } = getAuthCookieOptions(req);
+  return clearOptions;
+};
+
 async function registerController(req, res) {
-  const { username, email, password, bio, profileImage } = req.body;
+  const { username, email, password, bio, profileImage } = req.body || {};
+
+  if (!username || !email || !password) {
+    return res.status(400).json({
+      message: "username, email, and password are required",
+    });
+  }
+
+  if (!process.env.JWT_SECRET) {
+    return res.status(500).json({
+      message: "JWT_SECRET is not configured on the server",
+    });
+  }
 
   const isUserAlreadyExists = await userModel.findOne({
     $or: [{ username }, { email }],
   });
 
   if (isUserAlreadyExists) {
-    return res.status(404).json({
+    return res.status(409).json({
       message:
-        "user already exists " +
-        (isUserAlreadyExists.username === username
+        isUserAlreadyExists.username === username
           ? "username already exists"
-          : "email already exists"),
+          : "email already exists",
     });
   }
 
@@ -44,19 +63,14 @@ async function registerController(req, res) {
   });
 
   const token = jwt.sign(
-    {
-      id: user._id.toString(),
-      username: user.username,
-    },
+    { id: user._id.toString(), username: user.username },
     process.env.JWT_SECRET,
-    {
-      expiresIn: "1d",
-    },
+    { expiresIn: "1d" },
   );
 
   res.cookie("token", token, getAuthCookieOptions(req));
 
-  res.status(201).json({
+  return res.status(201).json({
     message: "user registered successfully",
     user: {
       username: user.username,
@@ -74,6 +88,12 @@ async function loginController(req, res) {
   if (!loginIdentifier || typeof password !== "string" || !password) {
     return res.status(400).json({
       message: "identifier and password are required",
+    });
+  }
+
+  if (!process.env.JWT_SECRET) {
+    return res.status(500).json({
+      message: "JWT_SECRET is not configured on the server",
     });
   }
 
@@ -95,21 +115,10 @@ async function loginController(req, res) {
     });
   }
 
-  if (!process.env.JWT_SECRET) {
-    return res.status(500).json({
-      message: "JWT_SECRET is not configured on the server",
-    });
-  }
-
   const token = jwt.sign(
-    {
-      id: user._id.toString(),
-      username: user.username,
-    },
+    { id: user._id.toString(), username: user.username },
     process.env.JWT_SECRET,
-    {
-      expiresIn: "1d",
-    },
+    { expiresIn: "1d" },
   );
 
   res.cookie("token", token, getAuthCookieOptions(req));
@@ -126,17 +135,17 @@ async function loginController(req, res) {
 }
 
 async function getMeController(req, res) {
-  const userId = req.user.id;
-
-  const user = await userModel.findById(userId);
-
-  if (!user) {
-    return res.status(401).json({
-      message: "User no longer exists",
-    });
+  const userId = req.user?.id;
+  if (!userId) {
+    return res.status(401).json({ message: "Unauthorized" });
   }
 
-  res.status(200).json({
+  const user = await userModel.findById(userId);
+  if (!user) {
+    return res.status(401).json({ message: "User no longer exists" });
+  }
+
+  return res.status(200).json({
     user: {
       username: user.username,
       email: user.email,
@@ -147,12 +156,14 @@ async function getMeController(req, res) {
 }
 
 async function logoutController(req, res) {
-  const token = req.cookies.token;
-  res.clearCookie("token", getAuthCookieOptions(req));
+  const token = req.cookies?.token;
+  res.clearCookie("token", getClearCookieOptions(req));
 
-  await redis.set(token, Date.now().toString(), "EX", 60 * 60);
+  if (token) {
+    await redis.set(token, Date.now().toString(), "EX", 60 * 60);
+  }
 
-  res.status(200).json({
+  return res.status(200).json({
     message: "Logout successfully",
   });
 }

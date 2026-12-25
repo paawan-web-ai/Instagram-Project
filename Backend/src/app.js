@@ -5,12 +5,14 @@ const cors = require("cors");
 
 const defaultOrigins = [
   "http://localhost:5173",
-  "instagram-project-nine-alpha.vercel.app",
+  "https://instagram-project-nine-alpha.vercel.app",
+  "https://instagram-project-769p.vercel.app",
+  "https://instagram-project-fwgx.vercel.app",
 ];
 const configuredOrigins = (process.env.FRONTEND_URLS || "")
   .split(",")
   .map((origin) => origin.trim().replace(/\/$/, ""))
-  .filter(Boolean);
+  .filter(Boolean); 
 const allowedOrigins = [...new Set([...defaultOrigins, ...configuredOrigins])];
 
 const isAllowedOrigin = (origin) => {

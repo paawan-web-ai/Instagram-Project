@@ -28,7 +28,13 @@ const Posts = () => {
       const response = await axios.get(`${apiBaseUrl}/api/post`, {
         withCredentials: true,
       });
-      setPosts(response.data.posts || []);
+      const loadedPosts = response.data.posts || [];
+      setPosts(loadedPosts);
+      setLikedPosts(
+        loadedPosts
+          .filter((post) => post.likedByCurrentUser)
+          .map((post) => getPostId(post)),
+      );
     } catch (requestError) {
       setError(requestError.response?.data?.message || "Unable to load your feed.");
     } finally {
@@ -56,37 +62,50 @@ const Posts = () => {
     }
 
     const isLiked = likedPosts.includes(postId);
+    const nextLiked = !isLiked;
+
     setLikedPosts((current) =>
-      isLiked ? current.filter((id) => id !== postId) : [...current, postId],
+      nextLiked ? [...current, postId] : current.filter((id) => id !== postId),
     );
     setPosts((current) =>
       current.map((item) =>
         getPostId(item) === postId
-          ? { ...item, likes: Math.max(0, (item.likes || 0) + (isLiked ? -1 : 1)) }
+          ? {
+              ...item,
+              likes: Math.max(0, (item.likes || 0) + (nextLiked ? 1 : -1)),
+            }
           : item,
       ),
     );
 
-    if (isLiked) {
-      return;
-    }
-
     try {
-      await axios.post(
+      const response = await axios.post(
         `${apiBaseUrl}/api/post/like/${postId}`,
         {},
         { withCredentials: true },
       );
+      const { liked } = response.data;
+
+      if (typeof liked === "boolean" && liked !== nextLiked) {
+        setLikedPosts((current) =>
+          liked ? [...new Set([...current, postId])] : current.filter((id) => id !== postId),
+        );
+      }
     } catch (requestError) {
-      setLikedPosts((current) => current.filter((id) => id !== postId));
+      setLikedPosts((current) =>
+        isLiked ? [...current, postId] : current.filter((id) => id !== postId),
+      );
       setPosts((current) =>
         current.map((item) =>
           getPostId(item) === postId
-            ? { ...item, likes: Math.max(0, (item.likes || 0) - 1) }
+            ? {
+                ...item,
+                likes: Math.max(0, (item.likes || 0) + (isLiked ? 1 : -1)),
+              }
             : item,
         ),
       );
-      setToast(requestError.response?.data?.message || "Could not like this post.");
+      setToast(requestError.response?.data?.message || "Could not update this like.");
     }
   };
 

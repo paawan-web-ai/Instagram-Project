@@ -8,8 +8,6 @@ const imagekit = new ImageKit({
 });
 
 async function createPostController(req, res) {
-  //   console.log(req.file, req.body);
-
   const file = await imagekit.files.upload({
     file: await toFile(Buffer.from(req.file.buffer), "file"),
     fileName: "Test",
@@ -22,50 +20,68 @@ async function createPostController(req, res) {
     user: req.user.id,
   });
 
-  res.status(201).json({
+  return res.status(201).json({
     message: "post created successfully",
     post,
   });
 }
 
 async function getPostController(req, res) {
-  const userId = req.user.id;
-
+  const username = req.user.username;
   const posts = await postModel
-    .find({
-      user: userId,
-    })
-    .populate("user", { username: 1, profileImage: 1 });
+    .find({})
+    .sort({ _id: -1 })
+    .populate("user", { username: 1, profileImage: 1 })
+    .lean();
 
-  res.status(200).json({
+  const postIds = posts.map((post) => post._id);
+  const likeSummary = await likeModel.aggregate([
+    { $match: { post: { $in: postIds } } },
+    {
+      $group: {
+        _id: "$post",
+        likes: { $sum: 1 },
+        users: { $addToSet: "$user" },
+      },
+    },
+  ]);
+
+  const likesByPostId = new Map(
+    likeSummary.map((summary) => [summary._id.toString(), summary]),
+  );
+
+  const postsWithLikes = posts.map((post) => {
+    const summary = likesByPostId.get(post._id.toString());
+
+    return {
+      ...post,
+      likes: summary?.likes || 0,
+      likedByCurrentUser: summary?.users.includes(username) || false,
+    };
+  });
+
+  return res.status(200).json({
     message: "Post fetched successfully",
-    posts,
+    posts: postsWithLikes,
   });
 }
 
 async function getPostDetailsController(req, res) {
   const postId = req.params.postId;
-  const userId = req.user.id;
-
-  const postDetails = await postModel.findbyId(postId);
+  const postDetails = await postModel
+    .findById(postId)
+    .populate("user", { username: 1, profileImage: 1 })
+    .lean();
 
   if (!postDetails) {
-    return res.status(404).json({
-      message: "Post not found",
-    });
+    return res.status(404).json({ message: "Post not found" });
   }
 
-  const isValidUser = postDetails.user.toString() === userId;
+  const likes = await likeModel.countDocuments({ post: postId });
 
-  if (!isValidUser) {
-    return res.status(400).json({
-      message: "Forbidden content",
-    });
-  }
-
-  res.status(200).json({
+  return res.status(200).json({
     message: "PostDetail fetched successfully",
-    postDetails,
+    postDetails: { ...postDetails, likes },
   });
 }
 
@@ -73,7 +89,7 @@ async function likePostController(req, res) {
   const postId = req.params.postId;
   const username = req.user.username;
 
-  const post = await postModel.findById(postId);
+  const post = await postModel.findById(postId).select("_id");
 
   if (!post) {
     return res.status(404).json({
@@ -81,14 +97,28 @@ async function likePostController(req, res) {
     });
   }
 
-  const like = await likeModel.create({
+  const existingLike = await likeModel.findOne({
     post: postId,
     user: username,
   });
 
-  res.status(200).json({
+  if (existingLike) {
+    await existingLike.deleteOne();
+
+    return res.status(200).json({
+      message: "post unliked successfully",
+      liked: false,
+    });
+  }
+
+  await likeModel.create({
+    post: postId,
+    user: username,
+  });
+
+  return res.status(200).json({
     message: "post liked successfully",
-    like,
+    liked: true,
   });
 }
 
